@@ -8,6 +8,9 @@ configMapGenerator:
       - routerIngressIface=eth0
       - routerGeneric=false
       - routerPassthroughPorts=
+      - healthCheckProxyImage=ghcr.io/loopholelabs/architect-health-check-proxy
+      - shimRuncImage=ghcr.io/loopholelabs/architect-shim-runc
+      - shimRunscImage=ghcr.io/loopholelabs/architect-shim-runsc
 labels:
   - pairs:
       app.kubernetes.io/name: architect-config
