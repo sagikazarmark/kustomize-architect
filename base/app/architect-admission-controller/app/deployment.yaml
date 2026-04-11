@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: architect-admission-controller
+spec:
+  template:
+    spec:
+      serviceAccountName: architect-admission-controller
+      initContainers:
+        - name: architect-admission-controller-installer
+          image: ghcr.io/loopholelabs/architect-admission-controller-installer
+          env:
+            - name: ARCHITECT_ADMISSION_CONTROLLER_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.namespace
+          volumeMounts:
+            - name: architect-share
+              mountPath: /root/.local/share/architect
+      containers:
+        - name: architect-admission-controller
+          image: ghcr.io/loopholelabs/architect-admission-controller
+          command:
+            - /bin/architect-admission-controller
+          env:
+            - name: ARCHITECT_HEALTH_CHECK_PROXY_IMAGE
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: healthCheckProxyImage
+          ports:
+            - containerPort: 1337
+          volumeMounts:
+            - name: architect-share
+              mountPath: /root/.local/share/architect
+              readOnly: true
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: FallbackToLogsOnError
+      volumes:
+        - name: architect-share
+          emptyDir: {}

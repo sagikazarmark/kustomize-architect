@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: architectd
+spec:
+  template:
+    spec:
+      serviceAccountName: architectd
+      containers:
+        - name: architectd
+          image: ghcr.io/loopholelabs/architectd
+          command:
+            - /bin/architectd
+          env:
+            - name: ARCHITECTD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.namespace
+            - name: ARCHITECTD_API_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: apiUrl
+            - name: ARCHITECTD_MACHINE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: architect-secrets
+                  key: machineToken
+            - name: ARCHITECTD_CLUSTER_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: clusterName
+            - name: ARCHITECTD_K8S_FLAVOR
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: kubernetesDistro
+          ports:
+            - containerPort: 1337
+          volumeMounts:
+            - name: architect-run
+              mountPath: /tmp/architect
+            - name: architect-state
+              mountPath: /root/.local/state/architect/
+            - name: journald-var
+              mountPath: /var/log/journal
+            - name: journald-run
+              mountPath: /run/log/journal
+            - name: journald-machine-id
+              mountPath: /etc/machine-id
+      volumes:
+        - name: architect-run
+          hostPath:
+            path: /tmp/architect
+        - name: architect-state
+          hostPath:
+            path: /.local/state/architect/
+        - name: journald-var
+          hostPath:
+            path: /var/log/journal
+        - name: journald-run
+          hostPath:
+            path: /run/log/journal
+        - name: journald-machine-id
+          hostPath:
+            path: /etc/machine-id

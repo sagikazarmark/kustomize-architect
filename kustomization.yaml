@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: architect-system
+resources:
+  - overlays/default
+configMapGenerator:
+  - behavior: merge
+    name: architect-config
+    literals:
+      - clusterName=REPLACE_ME
+      - kubernetesDistro=REPLACE_ME
+    options:
+      labels:
+        app.kubernetes.io/name: architect-config
+        app.kubernetes.io/part-of: architect
+secretGenerator:
+  - name: architect-secrets
+    literals:
+      - machineToken=REPLACE_ME
+    options:
+      labels:
+        app.kubernetes.io/name: architect-secrets
+        app.kubernetes.io/part-of: architect

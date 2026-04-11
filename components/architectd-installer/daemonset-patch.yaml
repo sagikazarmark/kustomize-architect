@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: architectd
+spec:
+  template:
+    spec:
+      serviceAccountName: architectd-installer-daemon
+      initContainers:
+        - name: architectd-installer
+          image: ghcr.io/loopholelabs/architectd-installer
+          env:
+            - name: ARCHITECT_CONTAINERD_SHIM_ARCHITECT_V2_IMAGE
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: shimRuncImage
+            - name: ARCHITECT_CONTAINERD_SHIM_RUNSC_ARCHITECT_V1_IMAGE
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: shimRunscImage
+            - name: ARCHITECT_KUBERNETES_DISTRO
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: kubernetesDistro
+            - name: ARCHITECT_MACHINE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: architect-secrets
+                  key: machineToken
+          volumeMounts:
+            - name: containerd-sock
+              mountPath: /run/containerd/containerd.sock
+            - name: architect-opt
+              mountPath: /opt/architect
+            - name: criu-etc
+              mountPath: /etc/criu
+            - name: containerd-etc
+              mountPath: /etc/containerd
+            - name: systemd-run
+              mountPath: /run/systemd
+      volumes:
+        - name: containerd-sock
+          hostPath:
+            path: /run/containerd/containerd.sock
+        - name: architect-opt
+          hostPath:
+            path: /opt/architect
+        - name: criu-etc
+          hostPath:
+            path: /etc/criu
+        - name: containerd-etc
+          hostPath:
+            path: /etc/containerd
+        - name: systemd-run
+          hostPath:
+            path: /run/systemd

@@ -1,0 +1,15 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: architect-control-plane
+spec:
+  template:
+    spec:
+      serviceAccountName: architect-control-plane
+      containers:
+        - name: architect-control-plane
+          image: ghcr.io/loopholelabs/architect-control-plane
+          command:
+            - /bin/architect-control-plane
+          ports:
+            - containerPort: 1337

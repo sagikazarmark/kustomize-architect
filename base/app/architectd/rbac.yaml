@@ -1,0 +1,66 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: architect:daemon
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+      - pods/resize
+    verbs:
+      - get
+      - list
+      - patch
+  - apiGroups:
+      - ""
+    resources:
+      - events
+    verbs:
+      - create
+      - patch
+  - apiGroups:
+      - apps
+    resources:
+      - deployments
+    verbs:
+      - create
+      - deletecollection
+  - apiGroups:
+      - architect.loopholelabs.io
+    resources:
+      - checkpoints
+    verbs:
+      - create
+      - patch
+      - get
+      - delete
+      - watch
+  - apiGroups:
+      - architect.loopholelabs.io
+    resources:
+      - persistentcheckpoints
+    verbs:
+      - get
+      - list
+      - watch
+      - update
+      - delete
+  - apiGroups:
+      - discovery.k8s.io
+    resources:
+      - endpointslices
+    verbs:
+      - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: architect:daemon
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: architect:daemon
+subjects:
+  - kind: ServiceAccount
+    name: architectd

@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: architect-router
+spec:
+  template:
+    spec:
+      serviceAccountName: architect-router
+      containers:
+        - name: architect-router
+          image: ghcr.io/loopholelabs/architect-router
+          env:
+            - name: ROUTER_ADDR
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: routerAddr
+            - name: ROUTER_INGRESS_IFACE
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: routerIngressIface
+            - name: ROUTER_GENERIC
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: routerGeneric
+            - name: ROUTER_PASSTHROUGH_PORTS
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: routerPassthroughPorts
+          command:
+            - /bin/router
+            - serve
+          securityContext:
+            privileged: true
+          ports:
+            - containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /v1/router/health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /v1/router/health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: sys-kernel-debug
+              mountPath: /sys/kernel/debug
+            - name: sys-fs-bpf
+              mountPath: /sys/fs/bpf
+      volumes:
+        - name: sys-kernel-debug
+          hostPath:
+            path: /sys/kernel/debug
+        - name: sys-fs-bpf
+          hostPath:
+            path: /sys/fs/bpf

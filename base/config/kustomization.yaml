@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+configMapGenerator:
+  - name: architect-config
+    literals:
+      - apiUrl=https://api.architect.io
+      - routerAddr=/ip4/0.0.0.0/tcp/8080
+      - routerIngressIface=eth0
+      - routerGeneric=false
+      - routerPassthroughPorts=
+labels:
+  - pairs:
+      app.kubernetes.io/name: architect-config
+      app.kubernetes.io/part-of: architect

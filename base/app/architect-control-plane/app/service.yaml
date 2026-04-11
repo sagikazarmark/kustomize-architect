@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: architect-control-plane
+spec:
+  type: ClusterIP
+  ports:
+    - port: 1337
+      targetPort: 1337
+      protocol: TCP
