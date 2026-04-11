@@ -23,7 +23,7 @@ configMapGenerator:
     name: architect-config
     literals:
       - clusterName=REPLACE_ME
-      - kubernetesDistro=REPLACE_ME
+      - kubernetesDistro=generic
 secretGenerator:
   - name: architect-secrets
     literals:
