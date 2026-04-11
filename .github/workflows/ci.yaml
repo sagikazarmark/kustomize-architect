@@ -31,15 +31,9 @@ jobs:
         with:
           kustomize-version: 5.x
 
-      - name: Set up kubectl
-        uses: azure/setup-kubectl@15650b3ad78fff148532a140b8a4c821796b2d7b #v5.0.0
-
       - name: Build rendered manifests
         shell: bash
         run: |
-          output="$(mktemp)"
-
-          kustomize build "${{ matrix.target }}" > "$output"
-          # Client-side validation still fetches the cluster OpenAPI schema, which is not
-          # available on GitHub-hosted runners without a configured Kubernetes context.
-          kubectl apply --dry-run=client --validate=false -f "$output" >/dev/null
+          # Keep CI fully offline. Even client-side kubectl dry-runs perform API discovery
+          # and fail on GitHub-hosted runners without a configured Kubernetes context.
+          kustomize build "${{ matrix.target }}" >/dev/null
