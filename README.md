@@ -1,6 +1,47 @@
 # Architect Kustomize Setup
 
-This repository contains a Kustomize-native rendering of the Helm chart in `chart/architect-chart/`.
+This repository contains the Kustomize manifests for installing [Architect](https://architect.io) on Kubernetes.
+
+Official documentation is available at [loopholelabs.io/docs](https://loopholelabs.io/docs).
+
+If you want to install Architect with Helm instead of Kustomize,
+check out the [official installation docs](https://loopholelabs.io/docs/installation).
+
+## Quickstart
+
+1. Create a cluster in Architect and generate a machine token. See the [official docs](https://loopholelabs.io/docs).
+2. Create a local `kustomization.yaml`:
+
+```yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: architect-system
+resources:
+  - github.com/sagikazarmark/kustomize-architect//overlays/default
+configMapGenerator:
+  - behavior: merge
+    name: architect-config
+    literals:
+      - clusterName=REPLACE_ME
+      - kubernetesDistro=REPLACE_ME
+secretGenerator:
+  - name: architect-secrets
+    literals:
+      - machineToken=REPLACE_ME
+```
+
+3. Replace `machineToken` and `clusterName`, then set `kubernetesDistro` for your cluster.
+4. Apply the CRDs:
+
+```sh
+kustomize build github.com/sagikazarmark/kustomize-architect//base/crds | kubectl apply -f -
+```
+
+5. Apply the runtime resources:
+
+```sh
+kustomize build . | kubectl apply -f -
+```
 
 ## Layout
 
@@ -11,26 +52,24 @@ This repository contains a Kustomize-native rendering of the Helm chart in `char
 - `components/architect-router`: optional router component
 - `components/default-node-selectors`: default scheduling policy using workload role labels
 - `components/version`: shared image version pinning for releases
-- `overlays/base`: runtime base overlay with shared defaults and pinned versions
-- `overlays/default`: runtime install with `architectd-installer`, default node selectors, and pinned versions for optional workloads
+- `overlays/base`: runtime base overlay with shared defaults
+- `overlays/default`: runtime install with `architectd-installer` and default node selectors
 - `overlays/live-migration-buffering`: runtime install with the optional router enabled
-- `kustomization.yaml`: main install entrypoint that adds required generators
+- `kustomization.yaml`: repository-local entrypoint used for development in this repo
 
-Use `kustomization.yaml` at the repo root for the default install.
+When consuming this repository, import one of the overlays into your own local `kustomization.yaml`.
 
-Use `overlays/live-migration-buffering` for the router-enabled install.
-
-`overlays/base` and `overlays/default` are layering steps in the composition and do not add the required generators themselves.
+The overlays under `overlays/` are the supported remote import targets.
 
 ## Install
 
 Apply the CRDs first:
 
 ```sh
-kubectl apply -k base/crds
+kustomize build github.com/sagikazarmark/kustomize-architect//base/crds | kubectl apply -f -
 ```
 
-Edit `kustomization.yaml` at the repo root before applying.
+Create or edit a local `kustomization.yaml` before applying.
 
 Required values in the overlay customization:
 
@@ -49,31 +88,29 @@ Default fallbacks provided by lower-level generators:
 - `shimRuncImage`
 - `shimRunscImage`
 
-`base/config` creates `architect-config`, and the repo-root kustomization overrides it with `behavior: merge`, so only cluster-specific values need to be set there.
+`base/config` creates `architect-config`, and your local `kustomization.yaml` overrides it with `behavior: merge`, so only cluster-specific values need to be set there.
 
-Release image versions and version-coupled image-string defaults are centralized in `components/version/kustomization.yaml`.
+Release image versions and version-coupled image-string defaults are centralized in `components/version/kustomization.yaml` and applied by the imported overlay.
 
 The shared version component also adds `app.kubernetes.io/version` and `app.kubernetes.io/part-of=architect` labels.
 
 Apply the runtime overlay:
 
 ```sh
-kubectl apply -k .
+kustomize build . | kubectl apply -f -
 ```
 
-The default overlay stack restores the chart's default node selectors through `components/default-node-selectors`.
+The default overlay stack restores the default node selectors through `components/default-node-selectors`.
 
 - `architectd` on `architect.loopholelabs.io/node=true`
 - `architect-admission-controller` on `architect.loopholelabs.io/critical-node=true`
 - `architect-control-plane` on `architect.loopholelabs.io/critical-node=true`
 
-To include live migration buffering, use:
+To include live migration buffering, update your local `kustomization.yaml` to point at `github.com/sagikazarmark/kustomize-architect//overlays/live-migration-buffering` instead of `github.com/sagikazarmark/kustomize-architect//overlays/default`, then apply:
 
 ```sh
-kubectl apply -k overlays/live-migration-buffering
+kustomize build . | kubectl apply -f -
 ```
-
-Edit `overlays/live-migration-buffering/kustomization.yaml` before applying that variant. It has the same required generator values as the repo root.
 
 That overlay additionally places `architect-router` on `architect.loopholelabs.io/node=true`.
 
@@ -84,7 +121,7 @@ Scheduling is driven by the workload role label `app.kubernetes.io/role`:
 
 ## Required Customization Values
 
-Set these in `kustomization.yaml` before applying the default install, or in `overlays/live-migration-buffering/kustomization.yaml` before applying the router-enabled install:
+Set these in your local `kustomization.yaml` before applying:
 
 - `clusterName`
 - `kubernetesDistro`
@@ -96,4 +133,3 @@ The rest of the configuration is generated with defaults.
 
 - `overlays/default` enables `components/architectd-installer` and `components/default-node-selectors`.
 - `overlays/live-migration-buffering` builds on `overlays/default` and adds `components/architect-router`.
-- The upstream Helm chart defines a `ClusterRoleBinding` named `architect:admission-controller` but does not define a matching `ClusterRole`. That inconsistency is preserved here so the manifests remain chart-faithful.

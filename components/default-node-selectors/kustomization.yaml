@@ -7,17 +7,27 @@ patches:
       kind: Deployment
       labelSelector: app.kubernetes.io/role=control-plane
     patch: |-
-      - op: add
-        path: /spec/template/spec/nodeSelector
-        value:
-          architect.loopholelabs.io/critical-node: "true"
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: control-plane-node-selector
+      spec:
+        template:
+          spec:
+            nodeSelector:
+              architect.loopholelabs.io/critical-node: "true"
   - target:
       group: apps
       version: v1
       kind: DaemonSet
       labelSelector: app.kubernetes.io/role=node
     patch: |-
-      - op: add
-        path: /spec/template/spec/nodeSelector
-        value:
-          architect.loopholelabs.io/node: "true"
+      apiVersion: apps/v1
+      kind: DaemonSet
+      metadata:
+        name: node-daemonset-selector
+      spec:
+        template:
+          spec:
+            nodeSelector:
+              architect.loopholelabs.io/node: "true"
