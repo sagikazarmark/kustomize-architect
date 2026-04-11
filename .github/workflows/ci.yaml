@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - .
+          - base/crds
+          - overlays/base
+          - overlays/default
+          - overlays/live-migration-buffering
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Set up kustomize
+        uses: imranismail/setup-kustomize@53f941b41dca13ed61874bbc6b4b6e1562877530 # v3.0.0
+        with:
+          kustomize-version: 5.x
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@15650b3ad78fff148532a140b8a4c821796b2d7b #v5.0.0
+
+      - name: Build and validate rendered manifests
+        shell: bash
+        run: |
+          output="$(mktemp)"
+
+          kustomize build "${{ matrix.target }}" > "$output"
+          kubectl apply --dry-run=client --validate=true -f "$output"
