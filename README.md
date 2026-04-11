@@ -42,3 +42,47 @@ kustomize build github.com/sagikazarmark/kustomize-architect//base/crds | kubect
 ```sh
 kustomize build . | kubectl apply -f -
 ```
+
+## Advanced Customization
+
+Architect control plane components often make sense to run on the Kubernetes control plane nodes themselves, especially on clusters installed with `kubeadm`.
+
+If your control plane nodes are tainted with `node-role.kubernetes.io/control-plane:NoSchedule`, you can add a toleration in your `kustomization.yaml`:
+
+```yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: architect-system
+resources:
+  - github.com/sagikazarmark/kustomize-architect//overlays/default
+configMapGenerator:
+  - behavior: merge
+    name: architect-config
+    literals:
+      - clusterName=REPLACE_ME
+      - kubernetesDistro=generic
+secretGenerator:
+  - name: architect-secrets
+    literals:
+      - machineToken=REPLACE_ME
+patches:
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      labelSelector: app.kubernetes.io/role=control-plane
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: control-plane-toleration
+      spec:
+        template:
+          spec:
+            tolerations:
+              - key: node-role.kubernetes.io/control-plane
+                operator: Exists
+                effect: NoSchedule
+```
+
+This applies the toleration to the Architect control plane deployments without changing the node daemonsets.
