@@ -22,12 +22,12 @@ configMapGenerator:
   - behavior: merge
     name: architect-config
     literals:
-      - clusterName=REPLACE_ME
+      - clusterName=REPLACE_ME_CLUSTER_NAME
       - kubernetesDistro=generic
 secretGenerator:
   - name: architect-secrets
     literals:
-      - machineToken=REPLACE_ME
+      - machineToken=REPLACE_ME_MACHINE_TOKEN
 ```
 
 3. Replace `machineToken` and `clusterName`, then set `kubernetesDistro` for your cluster.
@@ -42,6 +42,8 @@ kustomize build github.com/sagikazarmark/kustomize-architect//base/crds | kubect
 ```sh
 kustomize build . | kubectl apply -f -
 ```
+
+The provided overlays create the default `architect-system` namespace automatically.
 
 ## Advanced Customization
 
@@ -59,12 +61,12 @@ configMapGenerator:
   - behavior: merge
     name: architect-config
     literals:
-      - clusterName=REPLACE_ME
+      - clusterName=REPLACE_ME_CLUSTER_NAME
       - kubernetesDistro=generic
 secretGenerator:
   - name: architect-secrets
     literals:
-      - machineToken=REPLACE_ME
+      - machineToken=REPLACE_ME_MACHINE_TOKEN
 patches:
   - target:
       group: apps
