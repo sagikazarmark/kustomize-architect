@@ -34,10 +34,12 @@ jobs:
       - name: Set up kubectl
         uses: azure/setup-kubectl@15650b3ad78fff148532a140b8a4c821796b2d7b #v5.0.0
 
-      - name: Build and validate rendered manifests
+      - name: Build rendered manifests
         shell: bash
         run: |
           output="$(mktemp)"
 
           kustomize build "${{ matrix.target }}" > "$output"
-          kubectl apply --dry-run=client --validate=true -f "$output"
+          # Client-side validation still fetches the cluster OpenAPI schema, which is not
+          # available on GitHub-hosted runners without a configured Kubernetes context.
+          kubectl apply --dry-run=client --validate=false -f "$output" >/dev/null
