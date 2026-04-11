@@ -15,7 +15,7 @@ check out the [official installation docs](https://loopholelabs.io/docs/installa
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: architect-system
+namespace: architect
 resources:
   - github.com/sagikazarmark/kustomize-architect//overlays/default
 configMapGenerator:
@@ -43,7 +43,7 @@ kustomize build github.com/sagikazarmark/kustomize-architect//base/crds | kubect
 kustomize build . | kubectl apply -f -
 ```
 
-The provided overlays create the default `architect-system` namespace automatically.
+The provided overlays create the default `architect` namespace automatically.
 
 ## Advanced Customization
 
@@ -54,7 +54,7 @@ If your control plane nodes are tainted with `node-role.kubernetes.io/control-pl
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: architect-system
+namespace: architect
 resources:
   - github.com/sagikazarmark/kustomize-architect//overlays/default
 configMapGenerator:
