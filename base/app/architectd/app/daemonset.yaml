@@ -17,6 +17,8 @@ spec:
                 fieldRef:
                   apiVersion: v1
                   fieldPath: metadata.namespace
+            - name: ARCHITECTD_CONTROL_PLANE_RADDR
+              value: "architect-control-plane:1337"
             - name: ARCHITECTD_API_URL
               valueFrom:
                 configMapKeyRef:
