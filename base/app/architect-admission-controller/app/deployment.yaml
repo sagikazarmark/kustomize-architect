@@ -21,16 +21,42 @@ spec:
       containers:
         - name: architect-admission-controller
           image: ghcr.io/loopholelabs/architect-admission-controller
-          command:
-            - /bin/architect-admission-controller
           env:
             - name: ARCHITECT_HEALTH_CHECK_PROXY_IMAGE
               valueFrom:
                 configMapKeyRef:
                   name: architect-config
                   key: healthCheckProxyImage
+            - name: ARCHITECT_SHADOW_SERVICE_ENABLED
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: shadowServiceEnabled
+            - name: ARCHITECT_SHADOW_SERVICE_PORT_MIN
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: shadowServicePortMin
+            - name: ARCHITECT_SHADOW_SERVICE_PORT_MAX
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: shadowServicePortMax
+            - name: ARCHITECT_SHADOW_SERVICE_ROUTER_POD_LABEL_SELECTOR
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: shadowServiceRouterPodLabelSelector
           ports:
             - containerPort: 1337
+            - containerPort: 1338
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 1338
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 30
           volumeMounts:
             - name: architect-share
               mountPath: /root/.local/share/architect

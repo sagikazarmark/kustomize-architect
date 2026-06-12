@@ -1,0 +1,41 @@
+- op: add
+  path: /rules/-
+  value:
+    apiGroups:
+      - architect.loopholelabs.io
+    resources:
+      - networkmigrationstates
+    verbs:
+      - create
+      - get
+      - list
+      - watch
+      - update
+      - patch
+      - delete
+# bufferTrafficForMigration reads the per-pod shadow service's targetPort
+# via list+label-selector.
+- op: add
+  path: /rules/-
+  value:
+    apiGroups:
+      - ""
+    resources:
+      - services
+    verbs:
+      - get
+      - list
+      - watch
+# ownerWorkloadIsTerminating chases Pod → ReplicaSet → Deployment / etc.
+- op: add
+  path: /rules/-
+  value:
+    apiGroups:
+      - apps
+    resources:
+      - deployments
+      - replicasets
+      - statefulsets
+      - daemonsets
+    verbs:
+      - get

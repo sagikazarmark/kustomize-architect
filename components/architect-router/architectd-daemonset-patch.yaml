@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: architectd
+spec:
+  template:
+    spec:
+      containers:
+        - name: architectd
+          env:
+            - name: ARCHITECTD_ROUTER_SHIM_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: routerShimPort
+            - name: ARCHITECTD_ROUTER_SHIM_TIMEOUT
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: routerShimTimeout

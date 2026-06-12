@@ -17,8 +17,17 @@ spec:
         - jsonPath: .spec.podName
           name: Pod name
           type: string
-        - jsonPath: .spec.checkpoint.podTemplateHash
-          name: Pod template hash
+        - jsonPath: .spec.storage
+          name: Storage
+          type: string
+        - jsonPath: .spec.checkpoints[0].podTemplateHash
+          name: Source pod template hash
+          type: string
+        - jsonPath: .spec.checkpoints[*].containerName
+          name: Containers
+          type: string
+        - jsonPath: .spec.checkpoints[*].replicas[*].podUID
+          name: Replicas
           type: string
       name: v1
       schema:
@@ -43,23 +52,33 @@ spec:
               type: object
             spec:
               properties:
-                checkpoint:
-                  properties:
-                    containerName:
-                      type: string
-                    podTemplateHash:
-                      type: string
-                    replicas:
-                      items:
-                        properties:
-                          nodeName:
-                            type: string
-                          podUID:
-                            type: string
-                        type: object
-                      type: array
-                  type: object
+                checkpoints:
+                  items:
+                    properties:
+                      containerName:
+                        type: string
+                      podTemplateHash:
+                        type: string
+                      replicas:
+                        items:
+                          properties:
+                            nodeName:
+                              type: string
+                            podUID:
+                              type: string
+                          type: object
+                        type: array
+                    type: object
+                  type: array
                 podName:
+                  type: string
+                storage:
+                  description: PersistentCheckpointStorage defines where the checkpoint
+                    data is stored.
+                  enum:
+                    - local
+                    - registry
+                    - s3
                   type: string
               type: object
           type: object

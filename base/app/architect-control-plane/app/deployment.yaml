@@ -9,7 +9,11 @@ spec:
       containers:
         - name: architect-control-plane
           image: ghcr.io/loopholelabs/architect-control-plane
-          command:
-            - /bin/architect-control-plane
           ports:
             - containerPort: 1337
+          readinessProbe:
+            tcpSocket:
+              port: 1337
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 30

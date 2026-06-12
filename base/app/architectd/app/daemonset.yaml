@@ -9,8 +9,6 @@ spec:
       containers:
         - name: architectd
           image: ghcr.io/loopholelabs/architectd
-          command:
-            - /bin/architectd
           env:
             - name: ARCHITECTD_NAMESPACE
               valueFrom:
@@ -39,9 +37,49 @@ spec:
                 configMapKeyRef:
                   name: architect-config
                   key: kubernetesDistro
+            - name: ARCHITECTD_S3_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: architect-secrets
+                  key: s3Endpoint
+                  optional: true
+            - name: ARCHITECTD_S3_REGION
+              valueFrom:
+                secretKeyRef:
+                  name: architect-secrets
+                  key: s3Region
+                  optional: true
+            - name: ARCHITECTD_S3_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: architect-secrets
+                  key: s3AccessKeyID
+                  optional: true
+            - name: ARCHITECTD_S3_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: architect-secrets
+                  key: s3SecretAccessKey
+                  optional: true
+            - name: ARCHITECTD_S3_BUCKET
+              valueFrom:
+                secretKeyRef:
+                  name: architect-secrets
+                  key: s3Bucket
+                  optional: true
           ports:
             - containerPort: 1337
+          readinessProbe:
+            tcpSocket:
+              port: 1337
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 30
           volumeMounts:
+            # Always mounted: EnableTCPEstablished / DisableTCPEstablished
+            # toggle /etc/criu/runc.conf around the checkpoint.
+            - name: criu-etc
+              mountPath: /etc/criu
             - name: architect-run
               mountPath: /tmp/architect
             - name: architect-state
@@ -53,6 +91,9 @@ spec:
             - name: journald-machine-id
               mountPath: /etc/machine-id
       volumes:
+        - name: criu-etc
+          hostPath:
+            path: /etc/criu
         - name: architect-run
           hostPath:
             path: /tmp/architect

@@ -88,3 +88,24 @@ patches:
 ```
 
 This applies the toleration to the Architect control plane deployments without changing the node daemonsets.
+
+## S3 Checkpoint Storage
+
+The daemon can upload/download persistent checkpoints to/from S3
+(used by `PersistentCheckpoint` resources with `storage: s3`).
+
+To enable it, add the S3 configuration to the secret in your `kustomization.yaml`:
+
+```yaml
+secretGenerator:
+  - name: architect-secrets
+    literals:
+      - machineToken=REPLACE_ME_MACHINE_TOKEN
+      - s3Endpoint=REPLACE_ME
+      - s3Region=REPLACE_ME
+      - s3AccessKeyID=REPLACE_ME
+      - s3SecretAccessKey=REPLACE_ME
+      - s3Bucket=REPLACE_ME
+```
+
+All S3 keys are optional: the daemon runs without them, but S3 checkpoint storage will be unavailable.

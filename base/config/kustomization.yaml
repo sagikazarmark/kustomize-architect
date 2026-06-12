@@ -8,6 +8,14 @@ configMapGenerator:
       - routerIngressIface=eth0
       - routerGeneric=false
       - routerPassthroughPorts=
+      - routerShimRouterAddr=http://localhost:8080
+      - routerShimListenAddr=:8081
+      - routerShimPort=8081
+      - routerShimTimeout=10s
+      - shadowServiceEnabled=false
+      - shadowServicePortMin=30000
+      - shadowServicePortMax=32767
+      - shadowServiceRouterPodLabelSelector=app.kubernetes.io/name=architect-router
       - healthCheckProxyImage=ghcr.io/loopholelabs/architect-health-check-proxy
       - shimRuncImage=ghcr.io/loopholelabs/architect-shim-runc
       - shimRunscImage=ghcr.io/loopholelabs/architect-shim-runsc

@@ -4,24 +4,26 @@ labels:
   - includeTemplates: true
     pairs:
       app.kubernetes.io/part-of: architect
-      app.kubernetes.io/version: 1.0.1
+      app.kubernetes.io/version: 1.5.0
 configMapGenerator:
   - behavior: merge
     name: architect-config
     literals:
-      - healthCheckProxyImage=ghcr.io/loopholelabs/architect-health-check-proxy:1.0.1
-      - shimRuncImage=ghcr.io/loopholelabs/architect-shim-runc:1.0.1
-      - shimRunscImage=ghcr.io/loopholelabs/architect-shim-runsc:1.0.1
+      - healthCheckProxyImage=ghcr.io/loopholelabs/architect-health-check-proxy:1.5.0
+      - shimRuncImage=ghcr.io/loopholelabs/architect-shim-runc:1.5.0
+      - shimRunscImage=ghcr.io/loopholelabs/architect-shim-runsc:1.5.0
 images:
   - name: ghcr.io/loopholelabs/architectd
-    newTag: 1.0.1
+    newTag: 1.5.0
   - name: ghcr.io/loopholelabs/architectd-installer
-    newTag: 1.0.1
+    newTag: 1.5.0
   - name: ghcr.io/loopholelabs/architect-admission-controller
-    newTag: 1.0.1
+    newTag: 1.5.0
   - name: ghcr.io/loopholelabs/architect-admission-controller-installer
-    newTag: 1.0.1
+    newTag: 1.5.0
   - name: ghcr.io/loopholelabs/architect-control-plane
-    newTag: 1.0.1
+    newTag: 1.5.0
   - name: ghcr.io/loopholelabs/architect-router
-    newTag: 1.0.1
+    newTag: 1.5.0
+  - name: ghcr.io/loopholelabs/architect-router-shim
+    newTag: 1.5.0

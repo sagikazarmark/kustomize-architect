@@ -1,0 +1,132 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.19.0
+  name: networkmigrationstates.architect.loopholelabs.io
+spec:
+  group: architect.loopholelabs.io
+  names:
+    kind: NetworkMigrationState
+    listKind: NetworkMigrationStateList
+    plural: networkmigrationstates
+    singular: networkmigrationstate
+  scope: Namespaced
+  versions:
+    - additionalPrinterColumns:
+        - jsonPath: .spec.podName
+          name: Pod Name
+          type: string
+        - jsonPath: .spec.phase
+          name: Phase
+          type: string
+        - jsonPath: .spec.destination.ip
+          name: Dest IP
+          type: string
+        - jsonPath: .spec.destination.port
+          name: Dest Port
+          type: integer
+        - jsonPath: .spec.destination.appPort
+          name: App Port
+          type: integer
+        - jsonPath: .metadata.creationTimestamp
+          name: Age
+          type: date
+      name: v1
+      schema:
+        openAPIV3Schema:
+          properties:
+            apiVersion:
+              description: |-
+                APIVersion defines the versioned schema of this representation of an object.
+                Servers should convert recognized schemas to the latest internal value, and
+                may reject unrecognized values.
+                More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+              type: string
+            kind:
+              description: |-
+                Kind is a string value representing the REST resource this object represents.
+                Servers may infer this from the endpoint the client submits requests to.
+                Cannot be updated.
+                In CamelCase.
+                More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+              type: string
+            metadata:
+              type: object
+            spec:
+              properties:
+                acknowledgements:
+                  description: |-
+                    Acknowledgements is the list of router pods that have acknowledged the
+                    current phase. Routers append to this list via JSON Patch as they pick up
+                    the change. Capped at 256 (one entry per router-shim sidecar; bounded by
+                    router pod count) so a flapping router can't grow it unboundedly.
+                  items:
+                    properties:
+                      acknowledgedAt:
+                        description: |-
+                          AcknowledgedAt is the RFC3339 timestamp when the router pod acknowledged
+                          the current phase.
+                        format: date-time
+                        type: string
+                      routerPodIP:
+                        description: RouterPodIP is the IP of the router pod that acknowledged.
+                        type: string
+                      routerPodName:
+                        description: RouterPodName is the name of the router pod that
+                          acknowledged.
+                        type: string
+                    required:
+                      - acknowledgedAt
+                      - routerPodIP
+                      - routerPodName
+                    type: object
+                  maxItems: 256
+                  type: array
+                destination:
+                  description: |-
+                    Destination is the router-side destination key (IP and port) that
+                    buffering applies to.
+                  properties:
+                    appPort:
+                      description: |-
+                        AppPort is the application container port that traffic must land on after
+                        the flush retargets the route. Pinned source-side so the destination
+                        doesn't have to guess (wrong for multi-port pods).
+                      maximum: 65535
+                      minimum: 1
+                      type: integer
+                    ip:
+                      description: IP is the destination IP at the router.
+                      type: string
+                    port:
+                      description: Port is the destination port at the router.
+                      maximum: 65535
+                      minimum: 1
+                      type: integer
+                  required:
+                    - ip
+                    - port
+                  type: object
+                phase:
+                  description: Phase is the current buffering phase.
+                  enum:
+                    - Buffering
+                    - Flushing
+                    - Complete
+                  type: string
+                podName:
+                  description: PodName identifies the pod whose traffic is being buffered.
+                  type: string
+              required:
+                - destination
+                - phase
+                - podName
+              type: object
+          type: object
+      selectableFields:
+        - jsonPath: .spec.podName
+        - jsonPath: .spec.phase
+      served: true
+      storage: true
+      subresources: {}

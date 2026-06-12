@@ -54,6 +54,45 @@ spec:
               mountPath: /sys/kernel/debug
             - name: sys-fs-bpf
               mountPath: /sys/fs/bpf
+        - name: architect-router-shim
+          image: ghcr.io/loopholelabs/architect-router-shim
+          env:
+            - name: ROUTER_SHIM_ROUTER_ADDR
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: routerShimRouterAddr
+            - name: ROUTER_SHIM_LISTEN_ADDR
+              valueFrom:
+                configMapKeyRef:
+                  name: architect-config
+                  key: routerShimListenAddr
+            - name: ROUTER_SHIM_POD_NAME
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.name
+            - name: ROUTER_SHIM_POD_IP
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: status.podIP
+          ports:
+            - containerPort: 8081
+          livenessProbe:
+            httpGet:
+              path: /v1/shim/live
+              port: 8081
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /v1/shim/health
+              port: 8081
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 5
       volumes:
         - name: sys-kernel-debug
           hostPath:
